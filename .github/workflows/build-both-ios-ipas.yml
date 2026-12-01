@@ -1,0 +1,41 @@
+name: Build CapitalMoon & CapitalMaker iOS IPAs
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-capitalmoon:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - name: Generate & Archive CapitalMoon
+        working-directory: ios-apps/CapitalMoon-iOS
+        run: |
+          xcodegen generate
+          xcodebuild -project CapitalMoon.xcodeproj -scheme CapitalMoon -configuration Release -sdk iphoneos -archivePath build/CapitalMoon.xcarchive CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO archive
+          mkdir -p build/Payload
+          cp -R build/CapitalMoon.xcarchive/Products/Applications/CapitalMoon.app build/Payload/
+          cd build && zip -r CapitalMoon-v2.24-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CapitalMoon-v2.24-IPA
+          path: ios-apps/CapitalMoon-iOS/build/CapitalMoon-v2.24-unsigned.ipa
+
+  build-capitalmaker:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - name: Generate & Archive CapitalMaker
+        working-directory: ios-apps/CapitalMaker-iOS
+        run: |
+          xcodegen generate
+          xcodebuild -project CapitalMaker.xcodeproj -scheme CapitalMaker -configuration Release -sdk iphoneos -archivePath build/CapitalMaker.xcarchive CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO archive
+          mkdir -p build/Payload
+          cp -R build/CapitalMaker.xcarchive/Products/Applications/CapitalMaker.app build/Payload/
+          cd build && zip -r CapitalMaker-v2.24-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CapitalMaker-v2.24-IPA
+          path: ios-apps/CapitalMaker-iOS/build/CapitalMaker-v2.24-unsigned.ipa
