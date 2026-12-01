@@ -5,7 +5,7 @@ on:
 
 jobs:
   build-capitalmoon:
-    runs-on: macos-latest
+    runs-on: macos-13
     steps:
       - uses: actions/checkout@v4
       - run: brew install xcodegen
@@ -23,7 +23,7 @@ jobs:
           path: ios-apps/CapitalMoon-iOS/build/CapitalMoon-v2.24-unsigned.ipa
 
   build-capitalmaker:
-    runs-on: macos-latest
+    runs-on: macos-13
     steps:
       - uses: actions/checkout@v4
       - run: brew install xcodegen
