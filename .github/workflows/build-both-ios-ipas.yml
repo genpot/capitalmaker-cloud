@@ -4,8 +4,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-capitalmoon:
-    runs-on: macos-13
+  build-both-ipas:
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - run: brew install xcodegen
@@ -17,16 +17,6 @@ jobs:
           mkdir -p build/Payload
           cp -R build/CapitalMoon.xcarchive/Products/Applications/CapitalMoon.app build/Payload/
           cd build && zip -r CapitalMoon-v2.24-unsigned.ipa Payload
-      - uses: actions/upload-artifact@v4
-        with:
-          name: CapitalMoon-v2.24-IPA
-          path: ios-apps/CapitalMoon-iOS/build/CapitalMoon-v2.24-unsigned.ipa
-
-  build-capitalmaker:
-    runs-on: macos-13
-    steps:
-      - uses: actions/checkout@v4
-      - run: brew install xcodegen
       - name: Generate & Archive CapitalMaker
         working-directory: ios-apps/CapitalMaker-iOS
         run: |
@@ -35,6 +25,10 @@ jobs:
           mkdir -p build/Payload
           cp -R build/CapitalMaker.xcarchive/Products/Applications/CapitalMaker.app build/Payload/
           cd build && zip -r CapitalMaker-v2.24-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CapitalMoon-v2.24-IPA
+          path: ios-apps/CapitalMoon-iOS/build/CapitalMoon-v2.24-unsigned.ipa
       - uses: actions/upload-artifact@v4
         with:
           name: CapitalMaker-v2.24-IPA
