@@ -1,0 +1,40 @@
+name: Day Trader 24/7 Cloud Watchdog (#3)
+
+on:
+  schedule:
+    # Every 30 minutes, 24/7 — audits the Day Trader wallet on-chain even when your phone is off
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: daytrader-watchdog
+  cancel-in-progress: false
+
+jobs:
+  audit-day-trader:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Restore on-chain history cache
+        uses: actions/cache@v4
+        with:
+          path: state
+          key: dt-watchdog-${{ github.run_id }}
+          restore-keys: |
+            dt-watchdog-
+
+      - name: Audit wallet on-chain & publish profit report to the app
+        env:
+          ALPHA_OWNER_KEY: ${{ secrets.ALPHA_OWNER_KEY }}
+          DT_WALLET: 'WQkpn9qoopQgeZMNDRzJpAjmPQvhTRQPrpD2NNrEJAr'
+          HUB_URL: 'https://capitalalpha.pages.dev'
+          STATE_DIR: 'state'
+        run: python scripts/daytrader_watchdog.py
