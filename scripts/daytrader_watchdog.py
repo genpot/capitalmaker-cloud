@@ -78,10 +78,11 @@ def sync_history(cache):
         r = rpc("getSignaturesForAddress", [WALLET, p]) or []
         fresh = [s for s in r if s.get("blockTime") and s["blockTime"] >= cutoff]
         sigs += fresh
-        if len(r) < 200 or len(fresh) < len(r) or any(s["signature"] in cache for s in r):
+        if len(r) < 200 or len(fresh) < len(r) or len(sigs) >= 1500:
             break
         before = r[-1]["signature"]
-    todo = [s for s in sigs if s["signature"] not in cache]
+    # newest first; cap per run so a cold start never exceeds the job timeout (older history back-fills next runs)
+    todo = [s for s in sigs if s["signature"] not in cache][:250]
     print(f"signatures in window={len(sigs)} new={len(todo)}", flush=True)
     with ThreadPoolExecutor(3) as ex:
         for s, row in zip(todo, ex.map(lambda s: parse_tx(s["signature"], s["blockTime"]), todo)):
